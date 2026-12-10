@@ -1,0 +1,384 @@
+[
+  {
+    "name": "required, optional and additional properties",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        }
+      },
+      "required": ["id"],
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "input": {
+          "id": 123
+        }
+      },
+      {
+        "input": {
+          "id": 123,
+          "name": "A"
+        }
+      }
+    ],
+    "invalid": [
+      {},
+      {
+        "id": "123"
+      },
+      {
+        "id": 123,
+        "admin": true
+      }
+    ]
+  },
+  {
+    "name": "open objects preserve extras",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": ["label"]
+    },
+    "valid": [
+      {
+        "input": {
+          "label": "A",
+          "extra": {
+            "nested": true
+          }
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "extra": 1
+      }
+    ]
+  },
+  {
+    "name": "explicit additionalProperties true",
+    "schema": {
+      "type": "object",
+      "additionalProperties": true
+    },
+    "valid": [
+      {
+        "input": {
+          "extra": [1]
+        }
+      }
+    ],
+    "invalid": [[]]
+  },
+  {
+    "name": "typed dictionary",
+    "schema": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "boolean"
+      }
+    },
+    "valid": [
+      {
+        "input": {
+          "enabled": true
+        }
+      },
+      {
+        "input": {}
+      }
+    ],
+    "invalid": [
+      {
+        "enabled": "yes"
+      }
+    ]
+  },
+  {
+    "name": "typed extras may differ from named properties",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string"
+        }
+      },
+      "required": ["label"],
+      "additionalProperties": {
+        "type": "integer"
+      }
+    },
+    "valid": [
+      {
+        "input": {
+          "label": "A",
+          "count": 2
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "label": "A",
+        "count": 1.2
+      }
+    ]
+  },
+  {
+    "name": "boolean property schemas",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "body": true,
+        "retired": false
+      },
+      "required": ["body"],
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "input": {
+          "body": 42
+        }
+      },
+      {
+        "input": {
+          "body": null
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "body": 1,
+        "retired": false
+      },
+      {}
+    ]
+  },
+  {
+    "name": "required names without a declared property are not enforced",
+    "schema": {
+      "type": "object",
+      "required": ["unmapped"]
+    },
+    "valid": [
+      {
+        "input": {}
+      }
+    ],
+    "invalid": []
+  },
+  {
+    "name": "pattern properties with additionalProperties false",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        }
+      },
+      "required": ["id"],
+      "patternProperties": {
+        "^n-": {
+          "type": "integer"
+        },
+        "^b-": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "input": {
+          "id": "config",
+          "n-1": 1,
+          "b-x": false
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "id": "config",
+        "n-1": false
+      },
+      {
+        "id": "config",
+        "other": 1
+      }
+    ]
+  },
+  {
+    "name": "pattern properties allow unmatched keys by default",
+    "schema": {
+      "type": "object",
+      "patternProperties": {
+        "^n-": {
+          "type": "integer"
+        }
+      }
+    },
+    "valid": [
+      {
+        "input": {
+          "unmatched": [1],
+          "n-1": 1
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "n-1": "1"
+      }
+    ]
+  },
+  {
+    "name": "propertyNames without a type and object bounds",
+    "schema": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z]+$"
+      },
+      "minProperties": 1,
+      "maxProperties": 2
+    },
+    "valid": [
+      {
+        "input": {
+          "good": 1
+        }
+      },
+      {
+        "input": {
+          "good": 1,
+          "also": 2
+        }
+      }
+    ],
+    "invalid": [
+      {},
+      {
+        "Bad": 1
+      },
+      {
+        "foo": 1,
+        "bar": 2,
+        "baz": 3
+      }
+    ]
+  },
+  {
+    "name": "no property names",
+    "schema": {
+      "type": "object",
+      "propertyNames": false
+    },
+    "valid": [
+      {
+        "input": {}
+      }
+    ],
+    "invalid": [
+      {
+        "a": 1
+      }
+    ]
+  },
+  {
+    "name": "optional and required defaults bypass validation",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "N/A"
+        },
+        "count": {
+          "type": "integer",
+          "default": "unknown"
+        }
+      },
+      "required": ["count"],
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "input": {},
+        "output": {
+          "label": "N/A",
+          "count": "unknown"
+        }
+      },
+      {
+        "input": {
+          "count": 5
+        },
+        "output": {
+          "label": "N/A",
+          "count": 5
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "count": 1.4
+      }
+    ]
+  },
+  {
+    "name": "nested defaults in arrays",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "done": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": ["items"],
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "input": {
+          "items": [{}]
+        },
+        "output": {
+          "items": [
+            {
+              "done": false
+            }
+          ]
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "items": [
+          {
+            "done": 0
+          }
+        ]
+      }
+    ]
+  }
+]

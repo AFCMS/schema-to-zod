@@ -1,0 +1,85 @@
+{
+  "name": "@afcms/schema-to-zod",
+  "version": "0.1.0",
+  "description": "Convert JSON Schema to Zod 4 validators with TypeScript output inference.",
+  "keywords": [
+    "json-schema",
+    "schema",
+    "typescript",
+    "zod"
+  ],
+  "homepage": "https://github.com/AFCMS/schema-to-zod#readme",
+  "bugs": {
+    "url": "https://github.com/AFCMS/schema-to-zod/issues"
+  },
+  "license": "MIT",
+  "author": {
+    "name": "AFCMS",
+    "email": "afcm.contact@gmail.com",
+    "url": "https://afcms.dev"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AFCMS/schema-to-zod.git"
+  },
+  "funding": [
+    {
+      "type": "github",
+      "url": "https://github.com/sponsors/AFCMS"
+    }
+  ],
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": "./dist/index.js",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "build": "tsdown",
+    "dev": "tsdown --watch",
+    "test": "vitest",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint .",
+    "format": "oxfmt .",
+    "format:check": "oxfmt --check .",
+    "release": "bumpp",
+    "prepublishOnly": "pnpm run build",
+    "prepare": "husky"
+  },
+  "devDependencies": {
+    "@arethetypeswrong/core": "^0.18.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "bumpp": "^12.3.0",
+    "husky": "^9.1.7",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "publint": "^0.3.25",
+    "tsdown": "^0.23.9",
+    "typescript": "7.1.0-beta",
+    "vitest": "^5.1.2",
+    "zod": "~4.6.7"
+  },
+  "peerDependencies": {
+    "zod": "~4.6.7"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "^12",
+      "onFail": "error"
+    },
+    "runtime": {
+      "name": "node",
+      "version": "^26",
+      "onFail": "error"
+    }
+  }
+}

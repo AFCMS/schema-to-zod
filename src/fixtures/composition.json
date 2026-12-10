@@ -1,0 +1,295 @@
+[
+  {
+    "name": "anyOf union",
+    "schema": {
+      "anyOf": [
+        {
+          "const": "automatic"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "valid": [
+      {
+        "input": "automatic"
+      },
+      {
+        "input": 2
+      }
+    ],
+    "invalid": ["other", 1.3]
+  },
+  {
+    "name": "oneOf rejects overlapping branches",
+    "schema": {
+      "oneOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "valid": [
+      {
+        "input": 2.5
+      }
+    ],
+    "invalid": [1, "1"]
+  },
+  {
+    "name": "allOf combines object fields",
+    "schema": {
+      "allOf": [
+        {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            }
+          },
+          "required": ["id"]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "required": ["name"]
+        }
+      ]
+    },
+    "valid": [
+      {
+        "input": {
+          "id": 1,
+          "name": "U"
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "id": 1
+      },
+      {
+        "name": "U"
+      }
+    ]
+  },
+  {
+    "name": "allOf branch with a nested union",
+    "schema": {
+      "allOf": [
+        {
+          "anyOf": [
+            {
+              "const": "a"
+            },
+            {
+              "type": "integer"
+            }
+          ]
+        },
+        {
+          "type": ["null", "integer"]
+        }
+      ]
+    },
+    "valid": [
+      {
+        "input": 3
+      }
+    ],
+    "invalid": ["a", null]
+  },
+  {
+    "name": "base type intersects union",
+    "schema": {
+      "type": "string",
+      "anyOf": [
+        {
+          "const": "ready"
+        },
+        {
+          "const": 1
+        }
+      ]
+    },
+    "valid": [
+      {
+        "input": "ready"
+      }
+    ],
+    "invalid": [1, "other"]
+  },
+  {
+    "name": "composition without an explicit type replaces the earlier branch",
+    "schema": {
+      "anyOf": [
+        {
+          "type": "string"
+        }
+      ],
+      "oneOf": [
+        {
+          "type": "integer"
+        }
+      ]
+    },
+    "valid": [
+      {
+        "input": 1
+      }
+    ],
+    "invalid": ["one"]
+  },
+  {
+    "name": "plain local definition",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "$defs": {
+        "Status": {
+          "enum": ["open", "done"]
+        }
+      },
+      "$ref": "#/$defs/Status"
+    },
+    "valid": [
+      {
+        "input": "open"
+      },
+      {
+        "input": "done"
+      }
+    ],
+    "invalid": ["closed"]
+  },
+  {
+    "name": "escaped definition name",
+    "schema": {
+      "$defs": {
+        "a/b~c": {
+          "const": 42
+        }
+      },
+      "$ref": "#/$defs/a~1b~0c"
+    },
+    "valid": [
+      {
+        "input": 42
+      }
+    ],
+    "invalid": [0]
+  },
+  {
+    "name": "draft-07 definition",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "definitions": {
+        "Id": {
+          "type": "integer"
+        }
+      },
+      "$ref": "#/definitions/Id"
+    },
+    "valid": [
+      {
+        "input": 42
+      }
+    ],
+    "invalid": ["42"]
+  },
+  {
+    "name": "recursive tree definition",
+    "schema": {
+      "$defs": {
+        "Node": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Node"
+              }
+            }
+          },
+          "required": ["id"],
+          "additionalProperties": false
+        }
+      },
+      "$ref": "#/$defs/Node"
+    },
+    "valid": [
+      {
+        "input": {
+          "id": 1,
+          "children": [
+            {
+              "id": 2
+            }
+          ]
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "id": 1,
+        "children": [
+          {
+            "id": "2"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "name": "root recursion",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "next": {
+          "anyOf": [
+            {
+              "$ref": "#"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": ["name"],
+      "additionalProperties": false
+    },
+    "valid": [
+      {
+        "input": {
+          "name": "first",
+          "next": {
+            "name": "last",
+            "next": null
+          }
+        }
+      }
+    ],
+    "invalid": [
+      {
+        "name": "first",
+        "next": {
+          "name": 5
+        }
+      }
+    ]
+  }
+]

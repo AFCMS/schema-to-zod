@@ -1,0 +1,269 @@
+[
+  {
+    "name": "homogeneous array bounds",
+    "schema": {
+      "type": "array",
+      "items": {
+        "type": "integer"
+      },
+      "minItems": 1,
+      "maxItems": 2
+    },
+    "valid": [
+      {
+        "input": [1]
+      },
+      {
+        "input": [1, 2]
+      }
+    ],
+    "invalid": [[], [1, 2, 3], ["1"], null]
+  },
+  {
+    "name": "unconstrained array",
+    "schema": {
+      "type": "array"
+    },
+    "valid": [
+      {
+        "input": [false, 1, {}]
+      },
+      {
+        "input": []
+      }
+    ],
+    "invalid": ["not-array"]
+  },
+  {
+    "name": "false items",
+    "schema": {
+      "type": "array",
+      "items": false
+    },
+    "valid": [
+      {
+        "input": []
+      }
+    ],
+    "invalid": [[0]]
+  },
+  {
+    "name": "true items",
+    "schema": {
+      "type": "array",
+      "items": true
+    },
+    "valid": [
+      {
+        "input": [{}, 3, null]
+      }
+    ],
+    "invalid": ["text"]
+  },
+  {
+    "name": "2020-12 tuple with optional suffix",
+    "schema": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "number"
+        }
+      ],
+      "items": false,
+      "minItems": 1
+    },
+    "valid": [
+      {
+        "input": ["name"]
+      },
+      {
+        "input": ["name", 3]
+      }
+    ],
+    "invalid": [[], [1], ["name", 3, false]]
+  },
+  {
+    "name": "2020-12 tuple with typed rest",
+    "schema": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "string"
+        }
+      ],
+      "items": {
+        "type": "boolean"
+      },
+      "minItems": 1
+    },
+    "valid": [
+      {
+        "input": ["on", true, false]
+      },
+      {
+        "input": ["on"]
+      }
+    ],
+    "invalid": [[true], ["on", 1]]
+  },
+  {
+    "name": "2020-12 tuple with open rest",
+    "schema": {
+      "type": "array",
+      "prefixItems": [
+        {
+          "type": "string"
+        }
+      ]
+    },
+    "valid": [
+      {
+        "input": []
+      },
+      {
+        "input": ["on", 14, {}]
+      }
+    ],
+    "invalid": [[false]]
+  },
+  {
+    "name": "draft-07 tuple with typed additionalItems",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "array",
+      "items": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "additionalItems": {
+        "type": "boolean"
+      },
+      "minItems": 2
+    },
+    "valid": [
+      {
+        "input": [2, "b"]
+      },
+      {
+        "input": [2, "b", false]
+      }
+    ],
+    "invalid": [[2], [2, 3], [2, "b", 3]]
+  },
+  {
+    "name": "draft-07 tuple with no additionalItems",
+    "schema": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "array",
+      "items": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "string"
+        }
+      ],
+      "additionalItems": false,
+      "maxItems": 2
+    },
+    "valid": [
+      {
+        "input": []
+      },
+      {
+        "input": [2]
+      },
+      {
+        "input": [2, "b"]
+      }
+    ],
+    "invalid": [[2, "b", false], ["b"]]
+  },
+  {
+    "name": "structural uniqueness",
+    "schema": {
+      "type": "array",
+      "items": true,
+      "uniqueItems": true
+    },
+    "valid": [
+      {
+        "input": [
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "a": 1,
+            "b": 3
+          }
+        ]
+      }
+    ],
+    "invalid": [
+      [
+        {
+          "a": 1,
+          "b": 2
+        },
+        {
+          "b": 2,
+          "a": 1
+        }
+      ],
+      [["x"], ["x"]]
+    ]
+  },
+  {
+    "name": "contains with min and max",
+    "schema": {
+      "type": "array",
+      "contains": {
+        "type": "integer",
+        "minimum": 10
+      },
+      "minContains": 2,
+      "maxContains": 2
+    },
+    "valid": [
+      {
+        "input": [10, "x", 11]
+      }
+    ],
+    "invalid": [
+      [9, 10],
+      [10, 11, 12]
+    ]
+  },
+  {
+    "name": "contains may permit zero matches",
+    "schema": {
+      "type": "array",
+      "contains": {
+        "const": "present"
+      },
+      "minContains": 0,
+      "maxContains": 1
+    },
+    "valid": [
+      {
+        "input": []
+      },
+      {
+        "input": ["present"]
+      },
+      {
+        "input": [1]
+      }
+    ],
+    "invalid": [["present", "present"]]
+  }
+]

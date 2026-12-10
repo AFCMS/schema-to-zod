@@ -1,0 +1,55 @@
+[
+  {
+    "name": "external reference",
+    "schema": {
+      "$ref": "https://example.com/schema"
+    },
+    "message": "External $ref is not supported"
+  },
+  {
+    "name": "unresolved reference",
+    "schema": {
+      "$ref": "#/$defs/Missing"
+    },
+    "message": "Reference not found"
+  },
+  {
+    "name": "conditional schema",
+    "schema": {
+      "if": {
+        "type": "string"
+      },
+      "then": {
+        "minLength": 1
+      }
+    },
+    "message": "Conditional schemas"
+  },
+  {
+    "name": "negated type",
+    "schema": {
+      "not": {
+        "type": "string"
+      }
+    },
+    "message": "not is not supported"
+  },
+  {
+    "name": "dependentRequired",
+    "schema": {
+      "type": "object",
+      "dependentRequired": {
+        "a": ["b"]
+      }
+    },
+    "message": "dependentSchemas and dependentRequired are not supported"
+  },
+  {
+    "name": "unevaluatedProperties",
+    "schema": {
+      "type": "object",
+      "unevaluatedProperties": false
+    },
+    "message": "unevaluatedProperties is not supported"
+  }
+]
